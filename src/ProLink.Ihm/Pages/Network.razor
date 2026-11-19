@@ -1,0 +1,57 @@
+@page "/network"
+@layout AuthenticatedLayout
+
+<PageTitle>Network | ProLink</PageTitle>
+
+<div class="page-container">
+    <h1>Mon réseau</h1>
+    <section class="member-grid">
+        <article class="card member-card">
+            <div class="avatar">SC</div>
+            <h2>Sophie Chen</h2>
+            <p>Consultante en stratégie</p>
+            <button class="button @(connectedSophie ? "button-primary" : "button-secondary")"
+                    type="button"
+                    @onclick="() => connectedSophie = !connectedSophie">
+                @(connectedSophie ? "Connecté" : "Se connecter")
+            </button>
+        </article>
+        <article class="card member-card">
+            <div class="avatar">MR</div>
+            <h2>Marc Richard</h2>
+            <p>Ingénieur logiciel</p>
+            <button class="button @(connectedMarc ? "button-primary" : "button-secondary")"
+                    type="button"
+                    @onclick="() => connectedMarc = !connectedMarc">
+                @(connectedMarc ? "Connecté" : "Se connecter")
+            </button>
+        </article>
+        <article class="card member-card">
+            <div class="avatar">LP</div>
+            <h2>Laura Petit</h2>
+            <p>Designer produit</p>
+            <button class="button @(connectedLaura ? "button-primary" : "button-secondary")"
+                    type="button"
+                    @onclick="() => connectedLaura = !connectedLaura">
+                @(connectedLaura ? "Connecté" : "Se connecter")
+            </button>
+        </article>
+        <article class="card member-card">
+            <div class="avatar">ND</div>
+            <h2>Nicolas Dubois</h2>
+            <p>Responsable commercial</p>
+            <button class="button @(connectedNicolas ? "button-primary" : "button-secondary")"
+                    type="button"
+                    @onclick="() => connectedNicolas = !connectedNicolas">
+                @(connectedNicolas ? "Connecté" : "Se connecter")
+            </button>
+        </article>
+    </section>
+</div>
+
+@code {
+    private bool connectedSophie;
+    private bool connectedMarc;
+    private bool connectedLaura;
+    private bool connectedNicolas;
+}

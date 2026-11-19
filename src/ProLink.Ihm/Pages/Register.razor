@@ -1,0 +1,81 @@
+@page "/register"
+@layout PublicLayout
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>Register | ProLink</PageTitle>
+
+<section class="auth-page">
+    <div class="auth-card">
+        <span class="brand">ProLink</span>
+        <h1>Créer un compte</h1>
+        <EditForm Model="@registration" OnValidSubmit="CreateAccount" OnInvalidSubmit="ShowValidationError">
+            <DataAnnotationsValidator />
+            <label for="name">Nom complet</label>
+            <InputText id="name" @bind-Value="registration.Name" placeholder="Votre nom" />
+            <ValidationMessage For="@(() => registration.Name)" />
+
+            <label for="email">Adresse e-mail</label>
+            <InputText id="email" @bind-Value="registration.Email" placeholder="nom@exemple.fr" />
+            <ValidationMessage For="@(() => registration.Email)" />
+
+            <label for="password">Mot de passe</label>
+            <InputText id="password" type="password" @bind-Value="registration.Password" placeholder="Choisissez un mot de passe" />
+            <ValidationMessage For="@(() => registration.Password)" />
+
+            @if (!string.IsNullOrEmpty(validationError))
+            {
+                <p class="validation-message" role="alert">@validationError</p>
+            }
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <p class="success-message" role="status">@successMessage</p>
+            }
+
+            <button class="button button-primary" type="submit">S'inscrire</button>
+        </EditForm>
+        <p class="auth-link">Vous avez déjà un compte ? <a href="/login">Se connecter</a></p>
+    </div>
+</section>
+
+@code {
+    private readonly RegistrationModel registration = new();
+    private string validationError = string.Empty;
+    private string successMessage = string.Empty;
+    private Timer? redirectTimer;
+
+    private void CreateAccount()
+    {
+        validationError = string.Empty;
+        successMessage = "Compte créé avec succès. Un e-mail de confirmation a été envoyé.";
+        redirectTimer = new Timer(_ =>
+        {
+            InvokeAsync(() => Navigation.NavigateTo("/feed"));
+        }, null, 1500, Timeout.Infinite);
+    }
+
+    private void ShowValidationError()
+    {
+        successMessage = string.Empty;
+        validationError = "Veuillez renseigner tous les champs avec une adresse e-mail valide.";
+    }
+
+    public void Dispose()
+    {
+        redirectTimer?.Dispose();
+    }
+
+    private sealed class RegistrationModel
+    {
+        [Required(ErrorMessage = "Le nom est obligatoire.")]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "L'adresse e-mail est obligatoire.")]
+        [EmailAddress(ErrorMessage = "Veuillez saisir une adresse e-mail valide.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le mot de passe est obligatoire.")]
+        [MinLength(1, ErrorMessage = "Le mot de passe est obligatoire.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

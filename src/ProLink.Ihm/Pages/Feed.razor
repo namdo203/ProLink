@@ -1,0 +1,63 @@
+@page "/feed"
+@layout AuthenticatedLayout
+
+<PageTitle>Feed | ProLink</PageTitle>
+
+<div class="page-container">
+    <h1>Fil d'actualité</h1>
+    <section class="feed-list">
+        <article class="card post">
+            <header>
+                <div class="avatar">CM</div>
+                <div>
+                    <strong>Camille Moreau</strong>
+                    <span>Directrice marketing · 18 novembre</span>
+                </div>
+            </header>
+            <p>Heureuse d'avoir participé à une matinée consacrée aux nouvelles pratiques du marketing digital. Beaucoup d'idées intéressantes à partager avec l'équipe !</p>
+            <button class="button @(likedCamille ? "button-primary" : "button-secondary") button-small"
+                    type="button"
+                    @onclick="() => likedCamille = !likedCamille">
+                @(likedCamille ? "Aimé" : "J'aime")
+            </button>
+        </article>
+
+        <article class="card post">
+            <header>
+                <div class="avatar">TL</div>
+                <div>
+                    <strong>Thomas Leroy</strong>
+                    <span>Développeur · 17 novembre</span>
+                </div>
+            </header>
+            <p>Notre équipe vient de terminer la première version de notre nouveau portail client. Une belle réussite collective rendue possible grâce à une bonne collaboration.</p>
+            <button class="button @(likedThomas ? "button-primary" : "button-secondary") button-small"
+                    type="button"
+                    @onclick="() => likedThomas = !likedThomas">
+                @(likedThomas ? "Aimé" : "J'aime")
+            </button>
+        </article>
+
+        <article class="card post">
+            <header>
+                <div class="avatar">AB</div>
+                <div>
+                    <strong>Amélie Bernard</strong>
+                    <span>Chef de projet · 15 novembre</span>
+                </div>
+            </header>
+            <p>Je recherche des professionnels intéressés par l'amélioration continue des méthodes agiles. N'hésitez pas à échanger en message privé !</p>
+            <button class="button @(likedAmelie ? "button-primary" : "button-secondary") button-small"
+                    type="button"
+                    @onclick="() => likedAmelie = !likedAmelie">
+                @(likedAmelie ? "Aimé" : "J'aime")
+            </button>
+        </article>
+    </section>
+</div>
+
+@code {
+    private bool likedCamille;
+    private bool likedThomas;
+    private bool likedAmelie;
+}

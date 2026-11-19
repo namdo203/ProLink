@@ -1,0 +1,49 @@
+@page "/notifications"
+@layout AuthenticatedLayout
+
+<PageTitle>Notifications | ProLink</PageTitle>
+
+<div class="page-container">
+    <h1>Notifications</h1>
+    <section class="notification-list">
+        <article class="card notification">
+            <div class="avatar">SC</div>
+            <p><strong>Sophie Chen</strong> a accepté votre invitation.</p>
+            <time>Il y a 20 minutes</time>
+            <button class="button @(readSophie ? "button-secondary" : "button-primary")" type="button" @onclick="() => readSophie = true">
+                @(readSophie ? "Lue" : "Marquer comme lue")
+            </button>
+        </article>
+        <article class="card notification">
+            <div class="avatar">TL</div>
+            <p><strong>Thomas Leroy</strong> a aimé votre publication.</p>
+            <time>Il y a 2 heures</time>
+            <button class="button @(readThomas ? "button-secondary" : "button-primary")" type="button" @onclick="() => readThomas = true">
+                @(readThomas ? "Lue" : "Marquer comme lue")
+            </button>
+        </article>
+        <article class="card notification">
+            <div class="avatar">AB</div>
+            <p><strong>Amélie Bernard</strong> vous a envoyé un message.</p>
+            <time>Aujourd'hui à 09:45</time>
+            <button class="button @(readAmelie ? "button-secondary" : "button-primary")" type="button" @onclick="() => readAmelie = true">
+                @(readAmelie ? "Lue" : "Marquer comme lue")
+            </button>
+        </article>
+        <article class="card notification">
+            <div class="avatar">RG</div>
+            <p><strong>Rose Garnier</strong> a commenté votre publication.</p>
+            <time>Hier</time>
+            <button class="button @(readRose ? "button-secondary" : "button-primary")" type="button" @onclick="() => readRose = true">
+                @(readRose ? "Lue" : "Marquer comme lue")
+            </button>
+        </article>
+    </section>
+</div>
+
+@code {
+    private bool readSophie;
+    private bool readThomas;
+    private bool readAmelie;
+    private bool readRose;
+}

@@ -1,0 +1,87 @@
+@page "/messaging"
+@layout AuthenticatedLayout
+
+<PageTitle>Messaging | ProLink</PageTitle>
+
+<div class="page-container">
+    <h1>Messagerie</h1>
+    <section class="messaging-layout card">
+        <aside class="conversation-list">
+            <strong>Conversations</strong>
+            <button class="conversation @(selectedConversation == "camille" ? "active" : null)" type="button" @onclick="@(() => SelectConversation("camille"))">
+                <span class="avatar">CM</span>
+                <span><strong>Camille Moreau</strong><small>À bientôt !</small></span>
+            </button>
+            <button class="conversation @(selectedConversation == "thomas" ? "active" : null)" type="button" @onclick="@(() => SelectConversation("thomas"))">
+                <span class="avatar">TL</span>
+                <span><strong>Thomas Leroy</strong><small>Merci pour l'information</small></span>
+            </button>
+            <button class="conversation @(selectedConversation == "amelie" ? "active" : null)" type="button" @onclick="@(() => SelectConversation("amelie"))">
+                <span class="avatar">AB</span>
+                <span><strong>Amélie Bernard</strong><small>Très intéressant</small></span>
+            </button>
+        </aside>
+
+        <div class="message-area">
+            <header>@selectedName</header>
+            <div class="messages">
+                @foreach (var message in conversations[selectedConversation])
+                {
+                    <div class="message @(message.IsSent ? "sent" : "received")">@message.Text</div>
+                }
+            </div>
+            <form class="message-form" @onsubmit="SendMessage">
+                <input type="text" @bind="newMessage" placeholder="Écrire un message…" />
+                <button class="button button-primary" type="submit">Envoyer</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+@code {
+    private string selectedConversation = "camille";
+    private string selectedName = "Camille Moreau";
+    private string newMessage = string.Empty;
+
+    private readonly Dictionary<string, List<LocalMessage>> conversations = new()
+    {
+        ["camille"] =
+        [
+            new("Bonjour Julie, avez-vous reçu mon dernier compte rendu ?", false),
+            new("Bonjour Camille ! Oui, je vais le lire cet après-midi.", true),
+            new("Parfait, merci beaucoup !", false)
+        ],
+        ["thomas"] =
+        [
+            new("Bonjour Julie, merci pour l'information !", false)
+        ],
+        ["amelie"] =
+        [
+            new("Très intéressant. Pouvons-nous en reparler ?", false)
+        ]
+    };
+
+    private void SelectConversation(string conversation)
+    {
+        selectedConversation = conversation;
+        selectedName = conversation switch
+        {
+            "thomas" => "Thomas Leroy",
+            "amelie" => "Amélie Bernard",
+            _ => "Camille Moreau"
+        };
+    }
+
+    private void SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(newMessage))
+        {
+            return;
+        }
+
+        conversations[selectedConversation].Add(new(newMessage.Trim(), true));
+        newMessage = string.Empty;
+    }
+
+    private sealed record LocalMessage(string Text, bool IsSent);
+}

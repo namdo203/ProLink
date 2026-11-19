@@ -1,0 +1,62 @@
+@page "/search"
+@layout AuthenticatedLayout
+
+<PageTitle>Search | ProLink</PageTitle>
+
+<div class="page-container">
+    <h1>Recherche</h1>
+    <div class="search-box">
+        <input type="search"
+               @bind="searchText"
+               @bind:event="oninput"
+               placeholder="Rechercher une personne, un métier ou une compétence" />
+    </div>
+
+    <section class="search-results">
+        @foreach (var member in FilteredMembers)
+        {
+            <article class="card result-row">
+                <div class="avatar">@member.Initials</div>
+                <div>
+                    <h2>@member.Name</h2>
+                    <p>@member.Description</p>
+                </div>
+                <button class="button @(member.IsConnected ? "button-primary" : "button-secondary")"
+                        type="button"
+                        @onclick="() => member.IsConnected = !member.IsConnected">
+                    @(member.IsConnected ? "Connecté" : "Se connecter")
+                </button>
+            </article>
+        }
+        @if (!FilteredMembers.Any())
+        {
+            <p>Aucun membre ne correspond à cette recherche.</p>
+        }
+    </section>
+</div>
+
+@code {
+    private string searchText = string.Empty;
+
+    private readonly List<MemberResult> members =
+    [
+        new("EM", "Élodie Martin", "Architecte logiciel · Nantes"),
+        new("FB", "Fabien Blanc", "Data analyst · Bordeaux"),
+        new("RG", "Rose Garnier", "Responsable RH · Lille")
+    ];
+
+    private IEnumerable<MemberResult> FilteredMembers =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? members
+            : members.Where(member =>
+                member.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                member.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+    private sealed class MemberResult(string initials, string name, string description)
+    {
+        public string Initials { get; } = initials;
+        public string Name { get; } = name;
+        public string Description { get; } = description;
+        public bool IsConnected { get; set; }
+    }
+}

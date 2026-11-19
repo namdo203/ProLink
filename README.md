@@ -1,29 +1,50 @@
-# README #
+# ProLink – Réseau Social Professionnel
 
-This README would normally document whatever steps are necessary to get your application up and running.
+## Présentation
 
-### What is this repository for? ###
+ProLink est un prototype de réseau social professionnel développé avec Blazor WebAssembly. Ce projet académique est consacré à la conception d'interfaces utilisateur et à l'étude des interactions homme-machine.
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+## Technologies
 
-### How do I get set up? ###
+- Blazor WebAssembly
+- C#
+- .NET 10
+- HTML
+- CSS
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+## Fonctionnalités
 
-### Contribution guidelines ###
+- Page d'accueil présentant le réseau ProLink
+- Inscription et connexion avec authentification simulée
+- Fil d'actualité avec boutons J'aime interactifs
+- Profil utilisateur fictif
+- Réseau professionnel avec connexions simulées
+- Recherche de membres
+- Messagerie locale avec messages conservés en mémoire
+- Notifications avec états lu et non lu
 
-* Writing tests
-* Code review
-* Other guidelines
+## Architecture du projet
 
-### Who do I talk to? ###
+L'application principale se trouve dans `src/ProLink.Ihm/`.
 
-* Repo owner or admin
-* Other community or team contact
+- `Pages/` : pages accessibles via les routes de l'application
+- `Layout/` : mises en page publique et authentifiée
+- `Components/` : composants Blazor dédiés
+- `Models/` : modèles de données du prototype
+- `Services/` : interfaces de services locales utilisées par l'application
+- `wwwroot/` : fichiers statiques, feuilles de style CSS et ressources web
+
+## Installation et lancement
+
+Depuis la racine du dépôt :
+
+```text
+dotnet restore src/ProLink.Ihm/ProLink.Ihm.csproj
+dotnet run --project src/ProLink.Ihm/ProLink.Ihm.csproj
+```
+
+## Limites du prototype
+
+- Aucun backend réel ni base de données n'est utilisé.
+- L'inscription, l'authentification, la messagerie et les connexions sont simulées.
+- Les données sont conservées uniquement en mémoire locale et ne sont pas persistantes.

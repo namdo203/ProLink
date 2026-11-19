@@ -1,0 +1,28 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<div class="authenticated-layout">
+    <nav class="app-nav">
+        <a class="nav-brand" href="/feed">ProLink</a>
+        <div class="nav-links">
+            <NavLink href="/feed" Match="NavLinkMatch.All">Actualités</NavLink>
+            <NavLink href="/profile">Profil</NavLink>
+            <NavLink href="/network">Réseau</NavLink>
+            <NavLink href="/search">Recherche</NavLink>
+            <NavLink href="/messaging">Messagerie</NavLink>
+            <NavLink href="/notifications">Notifications</NavLink>
+        </div>
+        <button class="logout-button" type="button" @onclick="Logout">Déconnexion</button>
+    </nav>
+
+    <main class="app-main">
+        @Body
+    </main>
+</div>
+
+@code {
+    private void Logout()
+    {
+        Navigation.NavigateTo("/");
+    }
+}
