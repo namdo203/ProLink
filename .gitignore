@@ -48,3 +48,15 @@ Thumbs.db
 *.mov
 *.wmv
 
+# .NET build outputs
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# IDE
+.idea/
+.vscode/
