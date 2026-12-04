@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ProLink.Ihm</title>
+    <title>ProLink · Réseau professionnel</title>
     <base href="/" />
-    <link href="_framework/dotnet.0nredv097z.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-bMxE6AlOt3FhjGFSD/blRrFzoUaFiDq/sPZ/j7tSrtw=" />
+    <link href="_framework/dotnet.0aoyyxkp36.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-aLXr4QWHokRtnW6tkBx1reaRbqwSf4TJmwAuSC4WwEo=" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <link href="ProLink.Ihm.styles.css" rel="stylesheet" />
     <script type="importmap">{
   "imports": {
     "./_framework/Microsoft.DotNet.HotReload.WebAssembly.Browser.lib.module.js": "./_framework/Microsoft.DotNet.HotReload.WebAssembly.Browser.jtn0bs7r11.lib.module.js",
     "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.w3qd1tpl0e.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.0nredv097z.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.0aoyyxkp36.js",
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.6ilbvndvcf.js",
-    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.v2rwe8u38b.js"
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.v2rwe8u38b.js",
+    "./js/prolink-storage.js": "./js/prolink-storage.0fbifrrv9w.js"
   },
   "scopes": {},
   "integrity": {
@@ -24,12 +24,14 @@
     "./_framework/Microsoft.DotNet.HotReload.WebAssembly.Browser.lib.module.js": "sha256-l4MD+/8mJ0BHombuSCOEftcPBzhsoT51dShiKHjN5io=",
     "./_framework/blazor.webassembly.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
     "./_framework/blazor.webassembly.w3qd1tpl0e.js": "sha256-lDXsDYFgm62F+YUvxES7IOTCXYpiHpU3uR45YdC6mq4=",
-    "./_framework/dotnet.0nredv097z.js": "sha256-bMxE6AlOt3FhjGFSD/blRrFzoUaFiDq/sPZ/j7tSrtw=",
-    "./_framework/dotnet.js": "sha256-bMxE6AlOt3FhjGFSD/blRrFzoUaFiDq/sPZ/j7tSrtw=",
+    "./_framework/dotnet.0aoyyxkp36.js": "sha256-aLXr4QWHokRtnW6tkBx1reaRbqwSf4TJmwAuSC4WwEo=",
+    "./_framework/dotnet.js": "sha256-aLXr4QWHokRtnW6tkBx1reaRbqwSf4TJmwAuSC4WwEo=",
     "./_framework/dotnet.native.6ilbvndvcf.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.native.js": "sha256-YvNi2Q+yHnXi8iT7ROza0OEWWv2tCpuTI2Ggaeura3U=",
     "./_framework/dotnet.runtime.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U=",
-    "./_framework/dotnet.runtime.v2rwe8u38b.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U="
+    "./_framework/dotnet.runtime.v2rwe8u38b.js": "sha256-6SBqDbLLy460Bxd7wMZoiO97hZfLTuF+HRhWT3elS7U=",
+    "./js/prolink-storage.0fbifrrv9w.js": "sha256-TDV2byMTsJ4BkdM6P4aBk2UcXCVpmoaYkwP+bXLVzuM=",
+    "./js/prolink-storage.js": "sha256-TDV2byMTsJ4BkdM6P4aBk2UcXCVpmoaYkwP+bXLVzuM="
   }
 }</script>
 </head>
@@ -44,11 +46,11 @@
     </div>
 
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
-        <span class="dismiss">🗙</span>
+        Une erreur inattendue s’est produite.
+        <a href="." class="reload">Recharger la page</a>
+        <span class="dismiss" aria-hidden="true">×</span>
     </div>
+    <script src="js/prolink-storage.js"></script>
     <script src="_framework/blazor.webassembly.w3qd1tpl0e.js"></script>
 </body>
-
 </html>

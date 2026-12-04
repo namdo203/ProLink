@@ -1,62 +1,63 @@
 @page "/search"
 @layout AuthenticatedLayout
+@inject IDemoDataService Demo
 
-<PageTitle>Search | ProLink</PageTitle>
+<PageTitle>Recherche · ProLink</PageTitle>
 
 <div class="page-container">
-    <h1>Recherche</h1>
-    <div class="search-box">
-        <input type="search"
-               @bind="searchText"
-               @bind:event="oninput"
-               placeholder="Rechercher une personne, un métier ou une compétence" />
-    </div>
-
+    <header class="page-title-row"><div><p class="eyebrow">TROUVEZ VOTRE PROCHAINE COLLABORATION</p><h1>Recherche</h1><p>Explorez les profils par nom, métier ou compétence.</p></div></header>
+    <section class="card search-box">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input aria-label="Rechercher un membre, un métier ou une compétence" type="search" @bind="searchText" @bind:event="oninput" placeholder="Ex. design produit, marketing, Lyon…" />
+    </section>
+    <p class="search-count">@FilteredMembers.Count() profils correspondent à votre recherche</p>
     <section class="search-results">
         @foreach (var member in FilteredMembers)
         {
+            var status = Demo.GetConnectionStatus(member.Id);
             <article class="card result-row">
-                <div class="avatar">@member.Initials</div>
-                <div>
-                    <h2>@member.Name</h2>
-                    <p>@member.Description</p>
-                </div>
-                <button class="button @(member.IsConnected ? "button-primary" : "button-secondary")"
-                        type="button"
-                        @onclick="() => member.IsConnected = !member.IsConnected">
-                    @(member.IsConnected ? "Connecté" : "Se connecter")
-                </button>
+                <a href="/members/@member.Id"><img class="avatar-photo avatar-lg" src="@member.AvatarUrl" alt="Portrait de @member.Name" /></a>
+                <div><h2><a href="/members/@member.Id">@member.Name</a></h2><p>@member.Headline</p><p class="member-location">@member.Location · @string.Join(" · ", member.Skills.Take(3))</p></div>
+                @if (status == ConnectionStatus.Received)
+                {
+                    <a class="button button-outline button-small" href="/network">Voir l’invitation</a>
+                }
+                else
+                {
+                    <button class="button @(status == ConnectionStatus.Connected ? "button-primary" : "button-outline") button-small" type="button" disabled="@(status != ConnectionStatus.None)" @onclick="() => Demo.SendInvitationAsync(member.Id)">
+                        @(status == ConnectionStatus.Connected ? "Dans votre réseau" : status == ConnectionStatus.Pending ? "Invitation envoyée" : "Envoyer une invitation")
+                    </button>
+                }
             </article>
         }
         @if (!FilteredMembers.Any())
         {
-            <p>Aucun membre ne correspond à cette recherche.</p>
+            <div class="card empty-state"><h2>Aucun profil trouvé</h2><p>Essayez un autre nom, un métier ou une compétence.</p></div>
         }
     </section>
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "q")]
+    private string? Query { get; set; }
     private string searchText = string.Empty;
+    private string? loadedQuery;
 
-    private readonly List<MemberResult> members =
-    [
-        new("EM", "Élodie Martin", "Architecte logiciel · Nantes"),
-        new("FB", "Fabien Blanc", "Data analyst · Bordeaux"),
-        new("RG", "Rose Garnier", "Responsable RH · Lille")
-    ];
-
-    private IEnumerable<MemberResult> FilteredMembers =>
-        string.IsNullOrWhiteSpace(searchText)
-            ? members
-            : members.Where(member =>
-                member.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-                member.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase));
-
-    private sealed class MemberResult(string initials, string name, string description)
+    protected override void OnParametersSet()
     {
-        public string Initials { get; } = initials;
-        public string Name { get; } = name;
-        public string Description { get; } = description;
-        public bool IsConnected { get; set; }
+        if (Query != loadedQuery)
+        {
+            searchText = Query ?? string.Empty;
+            loadedQuery = Query;
+        }
     }
+
+    private IEnumerable<ProfessionalMember> FilteredMembers =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? Demo.Members
+            : Demo.Members.Where(member =>
+                member.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                member.Headline.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                member.Location.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                member.Skills.Any(skill => skill.Contains(searchText, StringComparison.OrdinalIgnoreCase)));
 }

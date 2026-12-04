@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProLink.Ihm")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3abc5c0b4c4c0c6091e7901ba7fa41cbcf464265")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+962aae35c96656d8dcbacf33b43ff3dcfd6fe095")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProLink.Ihm")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProLink.Ihm")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,87 +1,100 @@
 @page "/messaging"
 @layout AuthenticatedLayout
+@inject IDemoDataService Demo
 
-<PageTitle>Messaging | ProLink</PageTitle>
+<PageTitle>Messagerie · ProLink</PageTitle>
 
-<div class="page-container">
+<div class="page-container messaging-page">
+    <p class="eyebrow">ÉCHANGEZ EN PRIVÉ</p>
     <h1>Messagerie</h1>
     <section class="messaging-layout card">
-        <aside class="conversation-list">
-            <strong>Conversations</strong>
-            <button class="conversation @(selectedConversation == "camille" ? "active" : null)" type="button" @onclick="@(() => SelectConversation("camille"))">
-                <span class="avatar">CM</span>
-                <span><strong>Camille Moreau</strong><small>À bientôt !</small></span>
-            </button>
-            <button class="conversation @(selectedConversation == "thomas" ? "active" : null)" type="button" @onclick="@(() => SelectConversation("thomas"))">
-                <span class="avatar">TL</span>
-                <span><strong>Thomas Leroy</strong><small>Merci pour l'information</small></span>
-            </button>
-            <button class="conversation @(selectedConversation == "amelie" ? "active" : null)" type="button" @onclick="@(() => SelectConversation("amelie"))">
-                <span class="avatar">AB</span>
-                <span><strong>Amélie Bernard</strong><small>Très intéressant</small></span>
-            </button>
+        <aside class="conversation-list" aria-label="Liste des conversations">
+            <strong>Conversations <span class="conversation-count">@Demo.Conversations.Count</span></strong>
+            @foreach (var item in Demo.Conversations)
+            {
+                var member = Demo.GetOtherParticipant(item);
+                var lastMessage = item.Messages.LastOrDefault();
+                <button class="conversation @(selectedConversationId == item.Id ? "active" : "")" type="button" aria-pressed="@(selectedConversationId == item.Id)" @onclick="() => SelectConversation(item.Id)">
+                    <img class="avatar-photo avatar-sm" src="@member.AvatarUrl" alt="" />
+                    <span><strong>@member.Name</strong><small>@(lastMessage?.Text ?? "Démarrer une conversation")</small></span>
+                </button>
+            }
         </aside>
-
         <div class="message-area">
-            <header>@selectedName</header>
-            <div class="messages">
-                @foreach (var message in conversations[selectedConversation])
-                {
-                    <div class="message @(message.IsSent ? "sent" : "received")">@message.Text</div>
-                }
-            </div>
-            <form class="message-form" @onsubmit="SendMessage">
-                <input type="text" @bind="newMessage" placeholder="Écrire un message…" />
-                <button class="button button-primary" type="submit">Envoyer</button>
-            </form>
+            @if (SelectedConversation is { } selected)
+            {
+                var member = Demo.GetOtherParticipant(selected);
+                <header><img class="avatar-photo" src="@member.AvatarUrl" alt="" /><div>@member.Name<span>@member.Headline</span></div></header>
+                <div class="messages" role="log" aria-label="Historique de la conversation">
+                    @foreach (var message in selected.Messages)
+                    {
+                        <div class="message @(message.SenderId == Demo.CurrentUser.Id ? "sent" : "received")">@message.Text<time>@message.CreatedAt.ToString("HH:mm")</time></div>
+                    }
+                    @if (selected.Messages.Count == 0) { <p class="empty-state">Démarrez la conversation avec @member.Name.</p> }
+                </div>
+                <form class="message-form" @onsubmit="SendMessage">
+                    <input aria-label="Votre message" @bind="newMessage" @bind:event="oninput" placeholder="Écrire un message…" />
+                    <button class="button button-primary" type="submit" disabled="@(isSendingMessage || string.IsNullOrWhiteSpace(newMessage))">Envoyer</button>
+                </form>
+            }
         </div>
     </section>
 </div>
 
 @code {
-    private string selectedConversation = "camille";
-    private string selectedName = "Camille Moreau";
+    private string selectedConversationId = string.Empty;
     private string newMessage = string.Empty;
+    private bool isSendingMessage;
+    private string? loadedMemberId;
+    [SupplyParameterFromQuery(Name = "conversation")]
+    private string? RequestedConversationId { get; set; }
+    [SupplyParameterFromQuery(Name = "member")]
+    private string? RequestedMemberId { get; set; }
 
-    private readonly Dictionary<string, List<LocalMessage>> conversations = new()
-    {
-        ["camille"] =
-        [
-            new("Bonjour Julie, avez-vous reçu mon dernier compte rendu ?", false),
-            new("Bonjour Camille ! Oui, je vais le lire cet après-midi.", true),
-            new("Parfait, merci beaucoup !", false)
-        ],
-        ["thomas"] =
-        [
-            new("Bonjour Julie, merci pour l'information !", false)
-        ],
-        ["amelie"] =
-        [
-            new("Très intéressant. Pouvons-nous en reparler ?", false)
-        ]
-    };
+    private LocalConversation? SelectedConversation => Demo.Conversations.FirstOrDefault(item => item.Id == selectedConversationId);
 
-    private void SelectConversation(string conversation)
+    protected override async Task OnParametersSetAsync()
     {
-        selectedConversation = conversation;
-        selectedName = conversation switch
+        if (!string.IsNullOrWhiteSpace(RequestedMemberId) && RequestedMemberId != loadedMemberId)
         {
-            "thomas" => "Thomas Leroy",
-            "amelie" => "Amélie Bernard",
-            _ => "Camille Moreau"
-        };
-    }
-
-    private void SendMessage()
-    {
-        if (string.IsNullOrWhiteSpace(newMessage))
-        {
+            var conversation = await Demo.GetOrCreateConversationAsync(RequestedMemberId);
+            selectedConversationId = conversation.Id;
+            loadedMemberId = RequestedMemberId;
             return;
         }
 
-        conversations[selectedConversation].Add(new(newMessage.Trim(), true));
+        if (!string.IsNullOrWhiteSpace(RequestedConversationId) &&
+            Demo.Conversations.Any(conversation => conversation.Id == RequestedConversationId))
+        {
+            selectedConversationId = RequestedConversationId;
+        }
+        else if (SelectedConversation is null)
+        {
+            selectedConversationId = Demo.Conversations.FirstOrDefault()?.Id ?? string.Empty;
+        }
+    }
+
+    private void SelectConversation(string conversationId)
+    {
+        selectedConversationId = conversationId;
         newMessage = string.Empty;
     }
 
-    private sealed record LocalMessage(string Text, bool IsSent);
+    private async Task SendMessage()
+    {
+        var conversation = SelectedConversation;
+        if (isSendingMessage || conversation is null || string.IsNullOrWhiteSpace(newMessage))
+            return;
+
+        isSendingMessage = true;
+        try
+        {
+            await Demo.SendMessageAsync(conversation, newMessage);
+            newMessage = string.Empty;
+        }
+        finally
+        {
+            isSendingMessage = false;
+        }
+    }
 }

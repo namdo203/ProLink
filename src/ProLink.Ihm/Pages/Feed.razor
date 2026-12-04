@@ -1,63 +1,167 @@
 @page "/feed"
 @layout AuthenticatedLayout
+@inject IDemoDataService Demo
 
-<PageTitle>Feed | ProLink</PageTitle>
+<PageTitle>Actualités · ProLink</PageTitle>
 
 <div class="page-container">
-    <h1>Fil d'actualité</h1>
-    <section class="feed-list">
-        <article class="card post">
-            <header>
-                <div class="avatar">CM</div>
-                <div>
-                    <strong>Camille Moreau</strong>
-                    <span>Directrice marketing · 18 novembre</span>
+    <header class="page-title-row"><div><p class="eyebrow">LE FIL DE VOTRE RÉSEAU</p><h1>Actualités</h1><p>Les idées et nouvelles de votre communauté professionnelle.</p></div></header>
+    <div class="feed-layout">
+        <div>
+            <section class="card composer">
+                <div class="composer-top">
+                    <img class="avatar-photo avatar-sm" src="@Demo.CurrentUser.AvatarUrl" alt="" />
+                    <textarea aria-label="Votre publication" @bind="postText" placeholder="Une idée à partager avec votre réseau ?" rows="2"></textarea>
                 </div>
-            </header>
-            <p>Heureuse d'avoir participé à une matinée consacrée aux nouvelles pratiques du marketing digital. Beaucoup d'idées intéressantes à partager avec l'équipe !</p>
-            <button class="button @(likedCamille ? "button-primary" : "button-secondary") button-small"
-                    type="button"
-                    @onclick="() => likedCamille = !likedCamille">
-                @(likedCamille ? "Aimé" : "J'aime")
-            </button>
-        </article>
+                @if (!string.IsNullOrEmpty(imagePreview))
+                {
+                    <img class="composer-image" src="@imagePreview" alt="Aperçu de l’image jointe" />
+                }
+                @if (!string.IsNullOrEmpty(composerError))
+                {
+                    <p class="validation-message" role="alert">@composerError</p>
+                }
+                <div class="composer-actions">
+                    <label class="upload-label">Ajouter une image <InputFile accept="image/*" OnChange="SelectImage" /></label>
+                    <button class="button button-primary button-small" type="button" @onclick="Publish">Publier</button>
+                </div>
+                @if (!string.IsNullOrEmpty(postSuccess))
+                {
+                    <p class="success-message" role="status">@postSuccess</p>
+                }
+            </section>
 
-        <article class="card post">
-            <header>
-                <div class="avatar">TL</div>
-                <div>
-                    <strong>Thomas Leroy</strong>
-                    <span>Développeur · 17 novembre</span>
-                </div>
-            </header>
-            <p>Notre équipe vient de terminer la première version de notre nouveau portail client. Une belle réussite collective rendue possible grâce à une bonne collaboration.</p>
-            <button class="button @(likedThomas ? "button-primary" : "button-secondary") button-small"
-                    type="button"
-                    @onclick="() => likedThomas = !likedThomas">
-                @(likedThomas ? "Aimé" : "J'aime")
-            </button>
-        </article>
-
-        <article class="card post">
-            <header>
-                <div class="avatar">AB</div>
-                <div>
-                    <strong>Amélie Bernard</strong>
-                    <span>Chef de projet · 15 novembre</span>
-                </div>
-            </header>
-            <p>Je recherche des professionnels intéressés par l'amélioration continue des méthodes agiles. N'hésitez pas à échanger en message privé !</p>
-            <button class="button @(likedAmelie ? "button-primary" : "button-secondary") button-small"
-                    type="button"
-                    @onclick="() => likedAmelie = !likedAmelie">
-                @(likedAmelie ? "Aimé" : "J'aime")
-            </button>
-        </article>
-    </section>
+            <section class="feed-list">
+                @foreach (var post in Demo.Posts)
+                {
+                    var author = Demo.GetMember(post.AuthorId);
+                    var liked = post.LikedBy.Contains(Demo.CurrentUser.Id);
+                    <article class="card post" id="@post.Id">
+                        <header class="post-header">
+                            <img class="avatar-photo avatar-sm" src="@author.AvatarUrl" alt="Portrait de @author.Name" />
+                            <div><strong>@author.Name</strong><span>@author.Headline · @RelativeTime(post.CreatedAt)</span></div>
+                            <span class="post-menu" aria-hidden="true">···</span>
+                        </header>
+                        <p>@post.Text</p>
+                        @if (!string.IsNullOrWhiteSpace(post.ImageUrl))
+                        {
+                            <img class="post-image" src="@post.ImageUrl" alt="Image partagée par @author.Name" loading="lazy" />
+                        }
+                        <div class="post-meta"><span>@(post.InitialLikeCount + post.LikedBy.Count) réactions</span><span>@post.Comments.Count commentaires</span></div>
+                        <div class="post-actions">
+                            <button class="@(liked ? "is-liked" : "")" type="button" aria-pressed="@liked" @onclick="() => Demo.ToggleLikeAsync(post)">@(liked ? "Aimé" : "J’aime")</button>
+                            <button type="button" @onclick="() => ToggleComments(post.Id)">Commenter</button>
+                            <button type="button" @onclick="() => Share(post)">Partager</button>
+                        </div>
+                        @if (openComments.Contains(post.Id))
+                        {
+                            <div class="comment-list">
+                                @foreach (var comment in post.Comments)
+                                {
+                                    <div class="comment-item"><strong>@Demo.GetMember(comment.AuthorId).Name</strong>@comment.Text</div>
+                                }
+                            </div>
+                            <form class="comment-form" @onsubmit="() => AddComment(post)">
+                                <input aria-label="Écrire un commentaire" @bind="commentDrafts[post.Id]" placeholder="Ajouter un commentaire…" />
+                                <button class="button button-secondary button-small" type="submit">Envoyer</button>
+                            </form>
+                        }
+                    </article>
+                }
+            </section>
+        </div>
+        <aside class="feed-aside">
+            <section class="card feed-aside-card"><h2>Votre réseau en bref</h2><p>Gardez le lien avec celles et ceux qui font avancer vos projets.</p><a class="text-link" href="/network">Découvrir des profils →</a></section>
+            <section class="card feed-aside-card"><h2>À propos de ProLink</h2><p>Un espace pour partager vos idées, valoriser votre expertise et créer de nouvelles opportunités.</p></section>
+        </aside>
+    </div>
 </div>
 
 @code {
-    private bool likedCamille;
-    private bool likedThomas;
-    private bool likedAmelie;
+    private string postText = string.Empty;
+    private string? imagePreview;
+    private string? imageError;
+    private string composerError = string.Empty;
+    private string postSuccess = string.Empty;
+    private readonly HashSet<string> openComments = [];
+    private readonly Dictionary<string, string> commentDrafts = [];
+
+    private async Task SelectImage(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+        if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        {
+            imageError = "Choisissez un fichier image.";
+            composerError = imageError;
+            postSuccess = string.Empty;
+            return;
+        }
+        if (file.Size > 2 * 1024 * 1024)
+        {
+            imageError = "L’image ne doit pas dépasser 2 Mo.";
+            composerError = imageError;
+            postSuccess = string.Empty;
+            return;
+        }
+
+        await using var stream = file.OpenReadStream(2 * 1024 * 1024);
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer);
+        imagePreview = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer.ToArray())}";
+        imageError = null;
+        composerError = string.Empty;
+    }
+
+    private async Task Publish()
+    {
+        if (string.IsNullOrWhiteSpace(postText))
+        {
+            composerError = "Ajoutez un message avant de publier.";
+            postSuccess = string.Empty;
+            return;
+        }
+        if (imageError is not null)
+        {
+            postSuccess = string.Empty;
+            return;
+        }
+
+        await Demo.AddPostAsync(postText, imagePreview);
+        postText = string.Empty;
+        imagePreview = null;
+        composerError = string.Empty;
+        postSuccess = "Votre publication a bien été publiée.";
+    }
+
+    private async Task AddComment(FeedPost post)
+    {
+        var text = commentDrafts.GetValueOrDefault(post.Id, string.Empty);
+        await Demo.AddCommentAsync(post, text);
+        commentDrafts[post.Id] = string.Empty;
+    }
+
+    private void ToggleComments(string postId)
+    {
+        if (!openComments.Add(postId))
+            openComments.Remove(postId);
+        if (!commentDrafts.ContainsKey(postId))
+            commentDrafts[postId] = string.Empty;
+    }
+
+    private void Share(FeedPost post)
+    {
+        composerError = "Publication prête à être partagée avec votre réseau.";
+        postSuccess = string.Empty;
+        postText = $"À découvrir : {post.Text}";
+    }
+
+    private static string RelativeTime(DateTime createdAt)
+    {
+        var elapsed = DateTime.Now - createdAt;
+        if (elapsed.TotalMinutes < 60)
+            return $"il y a {Math.Max(1, (int)elapsed.TotalMinutes)} min";
+        if (elapsed.TotalHours < 24)
+            return $"il y a {(int)elapsed.TotalHours} h";
+        return $"il y a {(int)elapsed.TotalDays} j";
+    }
 }

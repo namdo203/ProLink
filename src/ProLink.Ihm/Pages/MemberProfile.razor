@@ -1,0 +1,50 @@
+@page "/members/{Id}"
+@layout AuthenticatedLayout
+@inject IDemoDataService Demo
+
+<PageTitle>@Member.Name · ProLink</PageTitle>
+
+<div class="page-container">
+    <section class="card profile-hero">
+        <img class="profile-cover" src="@(Member.CoverUrl ?? "/images/profile-cover.svg")" alt="" />
+        <header class="profile-header">
+            <img class="avatar-photo avatar-xl" src="@Member.AvatarUrl" alt="Portrait de @Member.Name" />
+            <div><h1>@Member.Name</h1><p>@Member.Headline</p><p class="profile-location">@Member.Location</p></div>
+            <div class="profile-actions">
+                @if (CurrentConnectionStatus == ConnectionStatus.None)
+                {
+                    <button class="button button-outline" type="button" @onclick="() => Demo.SendInvitationAsync(Member.Id)">Envoyer une invitation</button>
+                }
+                else if (CurrentConnectionStatus == ConnectionStatus.Pending)
+                {
+                    <button class="button button-outline" type="button" disabled>Invitation envoyée</button>
+                }
+                else if (CurrentConnectionStatus == ConnectionStatus.Received)
+                {
+                    <a class="button button-outline" href="/network?tab=received">Voir l’invitation</a>
+                }
+                else
+                {
+                    <span class="button button-primary">Dans votre réseau</span>
+                }
+                <a class="button button-primary" href="/messaging?member=@Member.Id">Envoyer un message</a>
+            </div>
+        </header>
+    </section>
+    <section class="card profile-section"><h2>À propos</h2><p>@(string.IsNullOrWhiteSpace(Member.About) ? "Cette personne n’a pas encore ajouté de présentation." : Member.About)</p></section>
+    <section class="card profile-section"><h2>Compétences</h2><div class="tag-list">@foreach (var skill in Member.Skills) { <span>@skill</span> }</div></section>
+    @if (Member.Experience.Count > 0)
+    {
+        <section class="card profile-section"><h2>Expérience</h2>@foreach (var experience in Member.Experience) { <strong>@experience</strong> }</section>
+    }
+    @if (Member.Education.Count > 0)
+    {
+        <section class="card profile-section"><h2>Formation</h2>@foreach (var education in Member.Education) { <strong>@education</strong> }</section>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = string.Empty;
+    private ProfessionalMember Member => Demo.GetMember(Id);
+    private ConnectionStatus CurrentConnectionStatus => Demo.GetConnectionStatus(Id);
+}

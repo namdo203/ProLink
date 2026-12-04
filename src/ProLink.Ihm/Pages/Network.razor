@@ -1,57 +1,75 @@
 @page "/network"
 @layout AuthenticatedLayout
+@inject IDemoDataService Demo
 
-<PageTitle>Network | ProLink</PageTitle>
+<PageTitle>Mon réseau · ProLink</PageTitle>
 
 <div class="page-container">
-    <h1>Mon réseau</h1>
-    <section class="member-grid">
-        <article class="card member-card">
-            <div class="avatar">SC</div>
-            <h2>Sophie Chen</h2>
-            <p>Consultante en stratégie</p>
-            <button class="button @(connectedSophie ? "button-primary" : "button-secondary")"
-                    type="button"
-                    @onclick="() => connectedSophie = !connectedSophie">
-                @(connectedSophie ? "Connecté" : "Se connecter")
-            </button>
-        </article>
-        <article class="card member-card">
-            <div class="avatar">MR</div>
-            <h2>Marc Richard</h2>
-            <p>Ingénieur logiciel</p>
-            <button class="button @(connectedMarc ? "button-primary" : "button-secondary")"
-                    type="button"
-                    @onclick="() => connectedMarc = !connectedMarc">
-                @(connectedMarc ? "Connecté" : "Se connecter")
-            </button>
-        </article>
-        <article class="card member-card">
-            <div class="avatar">LP</div>
-            <h2>Laura Petit</h2>
-            <p>Designer produit</p>
-            <button class="button @(connectedLaura ? "button-primary" : "button-secondary")"
-                    type="button"
-                    @onclick="() => connectedLaura = !connectedLaura">
-                @(connectedLaura ? "Connecté" : "Se connecter")
-            </button>
-        </article>
-        <article class="card member-card">
-            <div class="avatar">ND</div>
-            <h2>Nicolas Dubois</h2>
-            <p>Responsable commercial</p>
-            <button class="button @(connectedNicolas ? "button-primary" : "button-secondary")"
-                    type="button"
-                    @onclick="() => connectedNicolas = !connectedNicolas">
-                @(connectedNicolas ? "Connecté" : "Se connecter")
-            </button>
-        </article>
-    </section>
+    <header class="page-title-row"><div><p class="eyebrow">DES RENCONTRES QUI COMPTENT</p><h1>Mon réseau</h1><p>Retrouvez vos relations et développez votre communauté.</p></div></header>
+    <div class="network-tabs" role="tablist" aria-label="Catégories du réseau">
+        <button class="@(activeTab == "suggestions" ? "active" : "")" type="button" @onclick="ShowSuggestions">Suggestions</button>
+        <button class="@(activeTab == "received" ? "active" : "")" type="button" @onclick="ShowReceived">Invitations reçues <span>(@ReceivedInvitations.Count())</span></button>
+        <button class="@(activeTab == "sent" ? "active" : "")" type="button" @onclick="ShowSent">Envoyées</button>
+        <button class="@(activeTab == "connected" ? "active" : "")" type="button" @onclick="ShowConnected">Relations</button>
+    </div>
+    @if (activeTab == "received")
+    {
+        <section class="search-results">
+            @foreach (var member in ReceivedInvitations)
+            {
+                <article class="card invitation-card">
+                    <a href="/members/@member.Id"><img class="avatar-photo avatar-lg" src="@member.AvatarUrl" alt="Portrait de @member.Name" /></a>
+                    <div><h2><a href="/members/@member.Id">@member.Name</a></h2><p>@member.Headline · @member.Location</p></div>
+                    <div class="invitation-actions"><button class="button button-primary button-small" type="button" @onclick="() => Demo.AcceptInvitationAsync(member.Id)">Accepter</button><button class="button button-outline button-small" type="button" @onclick="() => Demo.DeclineInvitationAsync(member.Id)">Décliner</button></div>
+                </article>
+            }
+            @if (!ReceivedInvitations.Any()) { <div class="card empty-state"><h2>Tout est à jour</h2><p>Vous n’avez pas d’invitation en attente.</p></div> }
+        </section>
+    }
+    else if (activeTab == "sent" || activeTab == "connected")
+    {
+        var targetStatus = activeTab == "sent" ? ConnectionStatus.Pending : ConnectionStatus.Connected;
+        var people = Demo.Members.Where(member => Demo.GetConnectionStatus(member.Id) == targetStatus).ToList();
+        <section class="member-grid">
+            @foreach (var member in people) { <MemberCard Member="member" Status="targetStatus" /> }
+            @if (people.Count == 0) { <div class="card empty-state"><h2>@(activeTab == "sent" ? "Aucune invitation envoyée" : "Votre réseau vous attend")</h2><p>@(activeTab == "sent" ? "Les invitations que vous envoyez apparaîtront ici." : "Parcourez les suggestions pour trouver vos premières relations.")</p></div> }
+        </section>
+    }
+    else
+    {
+        <section class="card search-box">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input aria-label="Rechercher par nom ou compétence" type="search" @bind="searchText" @bind:event="oninput" placeholder="Rechercher par nom, métier ou compétence" />
+        </section>
+        <section class="member-grid">
+            @foreach (var member in SuggestedMembers)
+            {
+                <MemberCard Member="member" Status="ConnectionStatus.None" />
+            }
+            @if (!SuggestedMembers.Any()) { <div class="card empty-state"><h2>Aucun résultat</h2><p>Essayez un autre nom ou une autre compétence.</p></div> }
+        </section>
+    }
 </div>
 
 @code {
-    private bool connectedSophie;
-    private bool connectedMarc;
-    private bool connectedLaura;
-    private bool connectedNicolas;
+    private string activeTab = "suggestions";
+    private string searchText = string.Empty;
+    [SupplyParameterFromQuery(Name = "tab")]
+    private string? Tab { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Tab is "received" or "sent" or "connected")
+            activeTab = Tab;
+    }
+
+    private void ShowSuggestions() => activeTab = "suggestions";
+    private void ShowReceived() => activeTab = "received";
+    private void ShowSent() => activeTab = "sent";
+    private void ShowConnected() => activeTab = "connected";
+    private IEnumerable<ProfessionalMember> ReceivedInvitations => Demo.Members.Where(member => Demo.GetConnectionStatus(member.Id) == ConnectionStatus.Received);
+    private IEnumerable<ProfessionalMember> SuggestedMembers => Demo.SuggestedMembers.Where(member => string.IsNullOrWhiteSpace(searchText) ||
+        member.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+        member.Headline.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+        member.Skills.Any(skill => skill.Contains(searchText, StringComparison.OrdinalIgnoreCase)));
 }

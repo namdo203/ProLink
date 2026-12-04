@@ -1,38 +1,97 @@
 @page "/profile"
 @layout AuthenticatedLayout
+@inject IDemoDataService Demo
 
-<PageTitle>Profile | ProLink</PageTitle>
+<PageTitle>Mon profil · ProLink</PageTitle>
 
 <div class="page-container">
-    <h1>Profil</h1>
-    <section class="profile-header card">
-        <div class="avatar avatar-large">JD</div>
-        <div>
-            <h2>Julie Dupont</h2>
-            <p>Chef de produit · Lyon, France</p>
-        </div>
+    <header class="page-title-row"><div><p class="eyebrow">VOTRE PRÉSENCE PROFESSIONNELLE</p><h1>Mon profil</h1></div>@if (!editing) { <button class="button button-outline" type="button" @onclick="StartEditing">Modifier mon profil</button> }</header>
+    @if (!string.IsNullOrEmpty(profileSuccess)) { <p class="success-message" role="status">@profileSuccess</p> }
+    <section class="card profile-hero">
+        <img class="profile-cover" src="@(Demo.CurrentUser.CoverUrl ?? "/images/profile-cover.svg")" alt="" />
+        @if (editing)
+        {
+            <div class="profile-section">
+                <h2>Modifier les informations du profil</h2>
+                <div class="profile-edit-grid">
+                    <label>Nom complet<input @bind="draftName" /></label>
+                    <label>Titre professionnel<input @bind="draftHeadline" /></label>
+                    <label>Ville<input @bind="draftLocation" /></label>
+                    <label>Adresse e-mail<input type="email" @bind="draftEmail" /></label>
+                    <label class="wide">À propos<textarea rows="4" @bind="draftAbout"></textarea></label>
+                    <label class="wide">Compétences, séparées par des virgules<input @bind="draftSkills" /></label>
+                </div>
+                @if (!string.IsNullOrEmpty(editError)) { <p class="validation-message" role="alert">@editError</p> }
+                <div class="profile-actions"><button class="button button-outline" type="button" @onclick="CancelEditing">Annuler</button><button class="button button-primary" type="button" @onclick="SaveProfile">Enregistrer</button></div>
+            </div>
+        }
+        else
+        {
+            <header class="profile-header">
+                <img class="avatar-photo avatar-xl" src="@Demo.CurrentUser.AvatarUrl" alt="Portrait de @Demo.CurrentUser.Name" />
+                <div><h2>@Demo.CurrentUser.Name</h2><p>@Demo.CurrentUser.Headline</p><p class="profile-location">@Demo.CurrentUser.Location · <a href="mailto:@Demo.CurrentUser.Email">@Demo.CurrentUser.Email</a></p></div>
+                <a class="button button-outline" href="/messaging">Contacter</a>
+            </header>
+        }
     </section>
-
-    <section class="card profile-section">
-        <h2>À propos</h2>
-        <p>Gestionnaire de produits passionnée par la création d'expériences numériques simples et utiles.</p>
-    </section>
-
-    <section class="card profile-section">
-        <h2>Compétences</h2>
-        <div class="tag-list">
-            <span>Gestion de produit</span>
-            <span>Design UX</span>
-            <span>Analyse</span>
-            <span>Recherche utilisateur</span>
-        </div>
-    </section>
-
-    <section class="card profile-section">
-        <h2>Expérience</h2>
-        <strong>Chef de produit — NovaTech</strong>
-        <p>2022 à aujourd'hui · Lyon</p>
-        <strong>Responsable projet — WebStudio</strong>
-        <p>2019 à 2022 · Paris</p>
-    </section>
+    @if (!editing)
+    {
+        <section class="card profile-section"><h2>À propos</h2><p>@Demo.CurrentUser.About</p></section>
+        <section class="card profile-section"><h2>Compétences</h2><div class="tag-list">@foreach (var skill in Demo.CurrentUser.Skills) { <span>@skill</span> }</div></section>
+        <section class="card profile-section"><h2>Expérience</h2>@foreach (var experience in Demo.CurrentUser.Experience) { <strong>@experience</strong> }</section>
+        <section class="card profile-section"><h2>Formation</h2>@foreach (var education in Demo.CurrentUser.Education) { <strong>@education</strong> }</section>
+    }
 </div>
+
+@code {
+    private bool editing;
+    private string draftName = string.Empty;
+    private string draftHeadline = string.Empty;
+    private string draftLocation = string.Empty;
+    private string draftEmail = string.Empty;
+    private string draftAbout = string.Empty;
+    private string draftSkills = string.Empty;
+    private string editError = string.Empty;
+    private string profileSuccess = string.Empty;
+
+    private void StartEditing()
+    {
+        var profile = Demo.CurrentUser;
+        draftName = profile.Name;
+        draftHeadline = profile.Headline;
+        draftLocation = profile.Location;
+        draftEmail = profile.Email;
+        draftAbout = profile.About;
+        draftSkills = string.Join(", ", profile.Skills);
+        editError = string.Empty;
+        profileSuccess = string.Empty;
+        editing = true;
+    }
+
+    private async Task SaveProfile()
+    {
+        if (string.IsNullOrWhiteSpace(draftName) || string.IsNullOrWhiteSpace(draftHeadline) ||
+            string.IsNullOrWhiteSpace(draftLocation) || !new EmailAddressAttribute().IsValid(draftEmail))
+        {
+            editError = "Renseignez votre nom, votre titre, votre ville et une adresse e-mail valide.";
+            return;
+        }
+
+        var profile = Demo.CurrentUser;
+        profile.Name = draftName.Trim();
+        profile.Headline = draftHeadline.Trim();
+        profile.Location = draftLocation.Trim();
+        profile.Email = draftEmail.Trim();
+        profile.About = draftAbout.Trim();
+        profile.Skills = draftSkills.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        editing = false;
+        await Demo.SaveProfileAsync();
+        profileSuccess = "Votre profil a bien été enregistré.";
+    }
+
+    private void CancelEditing()
+    {
+        editing = false;
+        editError = string.Empty;
+    }
+}
